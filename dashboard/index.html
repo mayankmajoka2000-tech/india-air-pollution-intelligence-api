@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>India Air Quality Dashboard</title>
+<meta name="description" content="CPCB station AQI across India: national picture, states, cities, stations and pollutants.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0b0d11;--surface:#15181e;--surface2:#1c2028;--line:#292e38;--grid:#242932;--ink:#eef1f5;--ink2:#a9b1bd;--ink3:#727b88;--accent:#e76624;--good:#0aac23;--warn:#d28e05;--bad:#eb6263;--r:14px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
+a{color:#7cb7ff;text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 20px 60px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#e76624,#eb6263);display:grid;place-items:center;font:700 20px 'Space Grotesk';color:#fff}
+h1{font:700 26px 'Space Grotesk',Inter,sans-serif;margin:0;letter-spacing:-.02em}.sub{color:var(--ink2);margin-top:2px}
+.status{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);padding:7px 12px;border-radius:999px;color:var(--ink2);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}.dot.ok{background:var(--good);box-shadow:0 0 0 3px rgba(10,172,35,.18)}.dot.err{background:var(--bad)}
+.btn{background:var(--surface2);border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;font:inherit;font-size:13px;display:inline-block}.btn:hover{border-color:var(--accent);text-decoration:none}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:rgba(21,24,30,.92);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:18px;position:sticky;top:8px;z-index:5;backdrop-filter:blur(8px)}
+.filters label{color:var(--ink3);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:-4px}
+select,input[type=search]{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;inset:auto -30px -40px auto;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(231,102,36,.13),transparent 70%)}
+.kpi .k{color:var(--ink3);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.kpi .v{font:700 30px 'Space Grotesk';margin-top:6px;letter-spacing:-.02em}.kpi .n{color:var(--ink2);font-size:12.5px;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
+.card h2{font-size:15px;margin:0;font-weight:600}.card .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.note{color:var(--ink3);font-size:12px}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+@media(max-width:980px){.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
+.chart{position:relative;height:300px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin:-4px 0 10px;color:var(--ink2);font-size:12.5px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--ink3);font-weight:500;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--surface)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}td{padding:9px 10px;border-bottom:1px solid var(--grid);vertical-align:top}
+tbody tr:hover{background:var(--surface2)}.tbl{overflow:auto;max-height:430px}.clk tbody tr{cursor:pointer}
+.aqi{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-variant-numeric:tabular-nums}.aqi i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.syn{border:1px dashed #5a3a2a;background:repeating-linear-gradient(135deg,rgba(231,102,36,.04) 0 10px,transparent 10px 20px),var(--surface)}
+.badge{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:rgba(231,102,36,.15);color:#f0a070;border:1px solid rgba(231,102,36,.4)}
+.callout{background:linear-gradient(135deg,rgba(231,102,36,.12),rgba(235,98,99,.05));border:1px solid rgba(231,102,36,.35);border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:18px}
+.loader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:100;color:var(--ink2);text-align:center;padding:20px}
+.spin{width:42px;height:42px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+footer{margin-top:28px;color:var(--ink3);font-size:12.5px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="loader" id="loader"><div class="spin"></div><div><b style="color:var(--ink)">Loading air-quality data…</b><br><span id="loadmsg">Connecting to the India Air Pollution Intelligence API. If it has been idle, the free server takes 30–60 seconds to wake up.</span></div></div>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo">≋</div><div><h1>India Air Quality Dashboard</h1><div class="sub">CPCB continuous monitoring stations: national picture, states, cities, stations and pollutants</div></div></div>
+  <div class="status"><span class="pill"><span class="dot" id="apidot"></span><span id="apitxt">Connecting…</span></span><a class="btn" id="csv" href="#">⬇ Stations CSV</a><a class="btn" href="https://india-air-pollution-intelligence-api.onrender.com/docs" target="_blank" rel="noopener">API docs ↗</a></div>
+</header>
+<div class="callout" id="mode"></div>
+<div class="filters"><label>State</label><select id="fState"><option value="">All India</option></select>
+  <label>Category</label><select id="fCat"><option value="">All</option></select>
+  <input type="search" id="fQ" placeholder="Search a city or station…"><button class="btn" id="reset">Reset</button></div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="grid">
+  <div class="card s7"><div class="h"><h2>Every station, coloured by AQI</h2><span class="note">click a station for its pollutants</span></div><div class="legend" id="lgMap"></div><div class="chart" style="height:480px"><canvas id="cMap"></canvas></div></div>
+  <div class="card s5"><div class="h"><h2>Stations by AQI category</h2><span class="note">CPCB National AQI bands</span></div><div class="chart" style="height:220px"><canvas id="cCat"></canvas></div>
+    <div class="h" style="margin-top:16px"><h2>What drives the AQI</h2><span class="note">prominent pollutant, number of stations</span></div><div class="chart" style="height:190px"><canvas id="cPoll"></canvas></div></div>
+
+  <div class="card s6"><div class="h"><h2>States ranked by mean station AQI</h2><span class="note">click a state to filter</span></div><div class="chart" style="height:520px"><canvas id="cState"></canvas></div></div>
+  <div class="card s6"><div class="h"><h2>City ranking</h2><span class="note" id="cityNote"></span></div><div class="tbl clk" style="max-height:540px"><table id="cities"><thead><tr><th>#</th><th>City</th><th>State</th><th class="num">Stations</th><th>Mean AQI</th><th>Worst station</th></tr></thead><tbody></tbody></table></div></div>
+
+  <div class="card s5"><div class="h"><h2>Station detail</h2><span class="note" id="stNote"></span></div><div id="stHead"></div><div class="chart" style="height:250px"><canvas id="cSt"></canvas></div><div class="note" style="margin-top:8px">Values are CPCB pollutant sub-index values (the station AQI is the highest of them), averaged over the last 24 hours.</div></div>
+  <div class="card s7"><div class="h"><h2>Worst stations right now</h2><span class="note">highest AQI in the current filter</span></div><div class="tbl clk"><table id="worst"><thead><tr><th>Station</th><th>City</th><th>State</th><th>AQI</th><th>Driver</th><th>Updated</th></tr></thead><tbody></tbody></table></div></div>
+
+  <div class="card s12 syn"><div class="h"><h2>Model-development dataset <span class="badge">SYNTHETIC</span></h2><span class="note">320,000 simulated readings used to train the API's forecasting and source models — not real measurements</span></div>
+    <div class="grid" style="gap:14px"><div class="s5" style="grid-column:span 5"><div class="note" style="margin-bottom:6px">Average PM2.5 by source sector (µg/m³)</div><div class="chart" style="height:260px"><canvas id="cSyn1"></canvas></div></div>
+    <div style="grid-column:span 7"><div class="note" style="margin-bottom:6px">Monthly average PM2.5 (µg/m³)</div><div class="chart" style="height:260px"><canvas id="cSyn2"></canvas></div></div></div></div>
+</div>
+<footer><span>Data: Central Pollution Control Board via data.gov.in (GODL licence) · <a href="https://india-air-pollution-intelligence-api.onrender.com" target="_blank" rel="noopener">India Air Pollution Intelligence API</a></span><span>Built by Mayank Majoka · <a href="https://github.com/mayankmajoka2000-tech/india-air-pollution-intelligence-api" target="_blank" rel="noopener">GitHub</a></span></footer>
+</div>
+<script>
+const API=(new URLSearchParams(location.search).get('api'))||'https://india-air-pollution-intelligence-api.onrender.com';
+const CATS=['Good','Satisfactory','Moderate','Poor','Very Poor','Severe'];
+const CC={'Good':'#2fb34a','Satisfactory':'#9ccc4a','Moderate':'#e8c400','Poor':'#ff9900','Very Poor':'#e53935','Severe':'#9c1c1c'};
+const band=a=>a<=50?'Good':a<=100?'Satisfactory':a<=200?'Moderate':a<=300?'Poor':a<=400?'Very Poor':'Severe';
+const GRID='#242932',SURF='#15181e';
+Chart.defaults.color='#a9b1bd';Chart.defaults.font.family='Inter';Chart.defaults.font.size=12;Chart.defaults.borderColor=GRID;
+const tipCfg={backgroundColor:'#0b0d10',borderColor:'#292e38',borderWidth:1,padding:10,cornerRadius:8,titleColor:'#eef1f5',bodyColor:'#a9b1bd',boxPadding:4};
+const fmt=(n,d=0)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=(n,d=0)=>n==null?'—':fmt(n*100,d)+'%';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const aqiTag=a=>`<span class="aqi"><i style="background:${CC[band(a)]}"></i>${a} <span class="note" style="font-weight:400">${band(a)}</span></span>`;
+let SUM,ST=[],CITIES=[],charts={},view=[],sel=null;
+function draw(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),cfg)}
+async function get(path,tries=5){for(let i=0;i<tries;i++){try{const r=await fetch(API+path);if(r.ok)return r.json();if(r.status===503)throw new Error('feed')}catch(e){if(i===tries-1||e.message==='feed')throw e}loadmsg.textContent='Server is waking up… retrying ('+(i+1)+'/'+tries+')';await new Promise(r=>setTimeout(r,8000))}throw new Error('API unreachable')}
+function opts(extra={},tip={}){return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tipCfg,callbacks:tip}},...extra}}
+
+async function init(){
+  try{const [s,st,c]=await Promise.all([get('/live/summary?top=50'),get('/live/stations?limit=1000'),get('/live/cities?limit=500')]);SUM=s;ST=st.stations.filter(x=>x.valid&&x.aqi!=null&&x.latitude);CITIES=c.cities}
+  catch(e){apidot.className='dot err';apitxt.textContent='Feed unavailable';loadmsg.innerHTML='Could not load the CPCB station feed. <a href="" onclick="location.reload()">Try again</a>';return}
+  apidot.className='dot ok';apitxt.textContent=(SUM.mode==='snapshot'?'Snapshot · ':'Live · ')+SUM.stations_with_valid_aqi+' stations';
+  mode.innerHTML=SUM.mode==='snapshot'?`<b>CPCB readings as of ${esc(SUM.snapshot_as_of)}.</b> The live data.gov.in feed refuses connections from servers outside India, so the API serves its latest saved snapshot of the official feed.`:`<b>Live CPCB feed</b>, fetched ${esc(new Date(SUM.fetched_at).toLocaleString('en-IN'))}. Readings refresh hourly at source.`;
+  csv.href=API+'/export/live-stations.csv';
+  [...new Set(ST.map(s=>s.state))].sort().forEach(s=>fState.insertAdjacentHTML('beforeend',`<option>${esc(s)}</option>`));
+  CATS.forEach(c=>fCat.insertAdjacentHTML('beforeend',`<option>${c}</option>`));
+  lgMap.innerHTML=CATS.map(c=>`<span><i style="background:${CC[c]}"></i>${c}</span>`).join('');
+  fState.onchange=fCat.onchange=render;fQ.oninput=()=>{clearTimeout(fQ.t);fQ.t=setTimeout(render,200)};reset.onclick=()=>{fState.value=fCat.value=fQ.value='';render()};
+  render();synthetic();loader.style.display='none';
+}
+
+function render(){
+  const q=fQ.value.trim().toLowerCase();
+  view=ST.filter(s=>(!fState.value||s.state===fState.value)&&(!fCat.value||s.category===fCat.value)&&(!q||(s.city+' '+s.station).toLowerCase().includes(q)));
+  const n=view.length,mean=n?Math.round(view.reduce((a,s)=>a+s.aqi,0)/n):null,poor=view.filter(s=>['Poor','Very Poor','Severe'].includes(s.category)).length;
+  const worst=view.reduce((a,b)=>!a||b.aqi>a.aqi?b:a,null);
+  const ws=fState.value?null:SUM.states[0];
+  kpis.innerHTML=[['Stations reporting',fmt(n),fState.value||'across India'],['Mean station AQI',mean==null?'—':mean,mean==null?'':band(mean)],['Poor or worse',pct(n?poor/n:null),fmt(poor)+' stations above AQI 200'],
+    ws?['Worst state',esc(ws.state),'mean AQI '+ws.mean_aqi+' across '+ws.stations+' stations']:['Worst station',worst?worst.aqi:'—',worst?esc(worst.city):''],
+    ['Worst city',worst?esc(worst.city):'—',worst?'AQI '+worst.aqi+', '+esc(worst.prominent_pollutant||''):'']]
+    .map(([k,v,nn])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${nn}</div></div>`).join('');
+
+  // map
+  draw('cMap',{type:'scatter',data:{datasets:CATS.map(c=>({label:c,data:view.filter(s=>s.category===c).map(s=>({x:s.longitude,y:s.latitude,s})),backgroundColor:CC[c]+'d0',borderColor:SURF,borderWidth:1,pointRadius:c==='Good'||c==='Satisfactory'?4:5.5,pointHoverRadius:8}))},
+    options:opts({scales:{x:{min:68,max:97.5,grid:{color:GRID},border:{display:false},ticks:{callback:v=>v+'°E',maxRotation:0}},y:{min:7,max:36,grid:{color:GRID},border:{display:false},ticks:{callback:v=>v+'°N'}}},
+      onClick:(e,el)=>{if(el.length){const p=charts.cMap.data.datasets[el[0].datasetIndex].data[el[0].index];station(p.s)}},onHover:(e,el)=>e.native.target.style.cursor=el.length?'pointer':'default'},
+      {title:it=>it[0].raw.s.station,label:c=>[`${c.raw.s.city}, ${c.raw.s.state}`,`AQI ${c.raw.s.aqi} · ${c.raw.s.category} · driver ${c.raw.s.prominent_pollutant||'—'}`]})});
+
+  const cc=CATS.map(c=>view.filter(s=>s.category===c).length);
+  draw('cCat',{type:'bar',data:{labels:CATS,datasets:[{data:cc,backgroundColor:CATS.map(c=>CC[c]),borderRadius:4,borderSkipped:'bottom',maxBarThickness:50}]},
+    options:opts({scales:{x:{grid:{display:false},ticks:{maxRotation:0,font:{size:11}}},y:{grid:{color:GRID},border:{display:false}}},onClick:(e,el)=>{if(el.length){fCat.value=fCat.value===CATS[el[0].index]?'':CATS[el[0].index];render()}}},
+      {label:c=>`${c.raw} stations · ${pct(n?c.raw/n:0)}`,footer:it=>['0-50','51-100','101-200','201-300','301-400','401-500'][it[0].dataIndex]+' AQI'})});
+
+  const pc={};view.forEach(s=>{if(s.prominent_pollutant)pc[s.prominent_pollutant]=(pc[s.prominent_pollutant]||0)+1});const pr=Object.entries(pc).sort((a,b)=>b[1]-a[1]);
+  draw('cPoll',{type:'bar',data:{labels:pr.map(p=>p[0]),datasets:[{data:pr.map(p=>p[1]),backgroundColor:'#e76624',borderRadius:4,borderSkipped:'start',maxBarThickness:18}]},
+    options:opts({indexAxis:'y',scales:{x:{grid:{color:GRID},border:{display:false}},y:{grid:{display:false},ticks:{autoSkip:false}}}},{label:c=>`${c.raw} stations · ${pct(n?c.raw/n:0)}`})});
+
+  // states
+  const bs={};ST.filter(s=>!fCat.value||s.category===fCat.value).forEach(s=>{(bs[s.state]=bs[s.state]||[]).push(s.aqi)});
+  const sr=Object.entries(bs).map(([k,v])=>({k,m:Math.round(v.reduce((a,b)=>a+b,0)/v.length),n:v.length,mx:Math.max(...v)})).sort((a,b)=>b.m-a.m);
+  draw('cState',{type:'bar',data:{labels:sr.map(s=>s.k),datasets:[{data:sr.map(s=>s.m),backgroundColor:sr.map(s=>s.k===fState.value?'#eef1f5':CC[band(s.m)]),borderRadius:4,borderSkipped:'start',maxBarThickness:14}]},
+    options:opts({indexAxis:'y',scales:{x:{grid:{color:GRID},border:{display:false}},y:{grid:{display:false},ticks:{autoSkip:false,font:{size:11}}}},onClick:(e,el)=>{if(el.length){const k=sr[el[0].index].k;fState.value=fState.value===k?'':k;render()}},onHover:(e,el)=>e.native.target.style.cursor=el.length?'pointer':'default'},
+      {label:c=>{const s=sr[c.dataIndex];return [`Mean AQI ${s.m} (${band(s.m)})`,`${s.n} stations · worst ${s.mx}`]}})});
+
+  // cities
+  const cs=CITIES.filter(c=>(!fState.value||c.state===fState.value)&&(!q||c.city.toLowerCase().includes(q))&&c.mean_aqi!=null).sort((a,b)=>b.mean_aqi-a.mean_aqi);
+  cityNote.textContent=cs.length+' cities'+(fState.value?' in '+fState.value:'');
+  document.querySelector('#cities tbody').innerHTML=cs.map((c,i)=>`<tr data-c="${esc(c.city)}"><td>${i+1}</td><td><b>${esc(c.city)}</b></td><td>${esc(c.state)}</td><td class="num">${c.stations}</td><td>${aqiTag(c.mean_aqi)}</td><td class="note">${esc(c.worst_station||'')}</td></tr>`).join('');
+  document.querySelectorAll('#cities tbody tr').forEach(tr=>tr.onclick=()=>{const s=view.filter(x=>x.city===tr.dataset.c).sort((a,b)=>b.aqi-a.aqi)[0]||ST.find(x=>x.city===tr.dataset.c);if(s)station(s)});
+
+  const wt=view.slice().sort((a,b)=>b.aqi-a.aqi).slice(0,40);
+  document.querySelector('#worst tbody').innerHTML=wt.map((s,i)=>`<tr data-i="${i}"><td><b>${esc(s.station)}</b></td><td>${esc(s.city)}</td><td>${esc(s.state)}</td><td>${aqiTag(s.aqi)}</td><td>${esc(s.prominent_pollutant||'—')}</td><td class="note">${esc((s.last_update||'').slice(0,16).replace('T',' '))}</td></tr>`).join('');
+  document.querySelectorAll('#worst tbody tr').forEach(tr=>tr.onclick=()=>station(wt[+tr.dataset.i]));
+  if(!sel||!view.includes(sel))station(wt[0]);
+}
+
+function station(s){
+  if(!s){stHead.innerHTML='<div class="note">No station in this filter.</div>';return}
+  sel=s;stNote.textContent=(s.last_update||'').slice(0,16).replace('T',' ');
+  stHead.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px"><div><div style="font:700 17px 'Space Grotesk'">${esc(s.station)}</div><div class="note">${esc(s.city)}, ${esc(s.state)}</div></div><div style="text-align:right"><div style="font:700 30px 'Space Grotesk';color:${CC[s.category]}">${s.aqi}</div><div class="note">${esc(s.category)}</div></div></div>`;
+  const ps=Object.entries(s.pollutants||{}).filter(([k,v])=>v&&v.avg!=null).sort((a,b)=>b[1].avg-a[1].avg);
+  draw('cSt',{type:'bar',data:{labels:ps.map(p=>p[0]),datasets:[{data:ps.map(p=>p[1].avg),backgroundColor:ps.map(p=>CC[band(p[1].avg)]),borderRadius:4,borderSkipped:'start',maxBarThickness:20}]},
+    options:opts({indexAxis:'y',scales:{x:{min:0,grid:{color:GRID},border:{display:false}},y:{grid:{display:false},ticks:{autoSkip:false}}}},{label:c=>{const v=ps[c.dataIndex][1];return [`24-h avg ${v.avg} (${band(v.avg)})`,`min ${v.min??'—'} · max ${v.max??'—'}`]}})});
+}
+
+async function synthetic(){
+  try{const [d,t]=await Promise.all([get('/analytics/dashboard'),get('/analytics/trends')]);
+    const sec=Object.entries(d.source_sector_average_PM25||{});
+    draw('cSyn1',{type:'bar',data:{labels:sec.map(s=>s[0].replace('_',' ')),datasets:[{data:sec.map(s=>s[1]),backgroundColor:'#727b88',borderRadius:4,borderSkipped:'start',maxBarThickness:18}]},
+      options:opts({indexAxis:'y',scales:{x:{grid:{color:GRID},border:{display:false}},y:{grid:{display:false},ticks:{autoSkip:false}}}},{label:c=>`${c.raw} µg/m³ (synthetic)`})});
+    const m=Object.entries(t.monthly_trend||{});
+    draw('cSyn2',{type:'line',data:{labels:m.map(x=>x[0].slice(0,7)),datasets:[{data:m.map(x=>x[1]),borderColor:'#a9b1bd',borderWidth:2,pointRadius:0,pointHoverRadius:5,tension:.3,fill:false}]},
+      options:opts({interaction:{mode:'index',intersect:false},scales:{x:{grid:{display:false},ticks:{maxRotation:0,autoSkipPadding:20}},y:{grid:{color:GRID},border:{display:false}}}},{label:c=>`${c.raw} µg/m³ (synthetic)`})});
+  }catch(e){}
+}
+init();
+</script>
+</body>
+</html>

@@ -3,6 +3,8 @@ from pydantic import BaseModel
 from pathlib import Path
 import pandas as pd
 
+from app.services.dataset import read_dataset
+
 router = APIRouter(
     prefix="/source-attribution",
     tags=["Source Attribution"]
@@ -29,7 +31,7 @@ class Contributions(BaseModel):
 def load_data():
     if not DATA_PATH.exists():
         return None
-    return pd.read_csv(DATA_PATH)
+    return read_dataset(DATA_PATH)
 
 
 @router.post("/normalize")

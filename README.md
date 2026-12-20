@@ -85,3 +85,10 @@ Some advanced components are deliberately scaffolds rather than claims of traine
 production models. Replace them with verified data, official CPCB breakpoint tables,
 validated source-apportionment models, trained forecasting models, secure JWT/OAuth2,
 rate limiting, observability and deployment secrets before real-world use.
+
+## v5.1 (Dec 2026)
+
+- Live dashboard: https://india-air-quality-dashboard.onrender.com (source in `dashboard/`), linked from the landing page.
+- New: `/live/summary` (national picture in one call), `/live/states`, `/export/live-stations.csv`.
+- The 320k-row development dataset is read once per process instead of on every analytics/GIS request.
+- Dark-themed `/docs` and `/redoc`, gzip, `X-Response-Time` header.
