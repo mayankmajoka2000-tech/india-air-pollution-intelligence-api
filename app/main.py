@@ -8,7 +8,7 @@ from app.ui import TimingCacheMiddleware, mount_docs
 from app.routers import health, india, emissions, aqi, monitoring, forecast, policy, msme, analytics, gis, auth, data, alerts, health_impact, source_attribution, live, insights
 
 VERSION = "5.1.0"
-DASHBOARD_URL = "https://india-air-quality-dashboard.onrender.com"
+DASHBOARD_URL = "https://mayankmajoka2000-tech.github.io/india-air-pollution-intelligence-api/"
 
 app = FastAPI(
     title="India Air Pollution Intelligence API",
